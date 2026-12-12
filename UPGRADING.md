@@ -5,11 +5,15 @@ release, see the [CHANGELOG](CHANGELOG.md).
 
 ## Upgrading to 0.5.0
 
-**Not breaking.** This release adds a column and two indexes on the deliveries table. Run the
-migrations: until the column exists, creating a delivery fails, and without the indexes the
+**Not breaking.** This release adds columns to the subscriptions and deliveries tables and two
+indexes on the deliveries table. Run the migrations: until the columns exist, `DeliveryJob` fails
+when it reads the subscription's rate limit and creating a delivery fails. Without the indexes the
 dashboard and the stats endpoint stay slow on a large table.
 
 ### What changed
+
+A new migration adds a nullable `rate_limit_per_minute` column to `webhook_outbox_subscriptions`.
+`nil` means unlimited, so existing subscriptions behave exactly as before until you set a limit.
 
 A new migration adds a nullable `payload_version` column to `webhook_outbox_deliveries`. Every
 webhook now carries a `version` key in its JSON body and an `X-Webhook-Version` header (`1` unless
